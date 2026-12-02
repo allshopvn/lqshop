@@ -651,7 +651,7 @@ const SB_URL="https://dnjtfyviroswhyiipgwb.supabase.co",SB_KEY="sb_publishable_h
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const RANKS=['Kim Cương','Tinh Anh','Cao Thủ','Chiến Tướng','Thách Đấu'],CATS=['VIP','Random','Trắng TT','Giá rẻ'],GAME='Liên Quân Mobile';
 const DEF_CATS=[{id:'d1',name:'VIP',description:'Full skin SSS, rank Thách Đấu',image_url:'acc1.jpg'},{id:'d2',name:'Random',description:'Thử vận may chỉ từ 20K',image_url:'acc2.jpg'},{id:'d3',name:'Trắng TT',description:'Đổi được SĐT, email',image_url:'acc3.jpg'},{id:'d4',name:'Giá rẻ',description:'Dưới 200K, nhiều tướng',image_url:'acc4.jpg'}],DEF_RANKS=RANKS.map((n,i)=>({id:'r'+i,name:n}));
-const S={recent:[],site:null,msgs:[],chatOk:false,chatUser:null,cardFee:null,mergeFee:null,wds:[],wdOk:false,fee:null,m:null,pendingImg:null,pendingFill:null,dirty:false,cats:DEF_CATS,ranks:DEF_RANKS,catsOk:false,catEdit:null,me:null,members:null,accs:[],sec:{},buys:[],txns:[],cards:[],users:[],bank:{},cat:'',amt:50000,view:'home',hTab:'buy',aTab:'acc',edit:null,loaded:false};
+const S={stats:null,adminStats:[],recent:[],site:null,msgs:[],chatOk:false,chatUser:null,cardFee:null,mergeFee:null,wds:[],wdOk:false,fee:null,m:null,pendingImg:null,pendingFill:null,dirty:false,cats:DEF_CATS,ranks:DEF_RANKS,catsOk:false,catEdit:null,me:null,members:null,accs:[],sec:{},buys:[],txns:[],cards:[],users:[],bank:{},cat:'',amt:50000,view:'home',hTab:'buy',aTab:'acc',edit:null,loaded:false};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chk=r=>{if(r.error)throw r.error;return r.data};
 const isA=()=>!!S.me&&S.me.role==='admin';
@@ -688,7 +688,7 @@ async function refresh(soft){
       if(S.me&&S.me.role==='admin')S.users=(await sb.from('profiles').select('*').order('created_at',{ascending:false})).data||[];
     }
   }catch(e){}
-  S.loaded=true;checkNotif();checkMsgNotif();checkCardNotif();loadRecent();renderAll(soft);
+  S.loaded=true;checkNotif();checkMsgNotif();checkCardNotif();loadRecent();loadStats();renderAll(soft);
 }
 function renderAll(soft){
   applySite();renderHeader();renderNotif();renderCats();renderAmts();renderStats();renderGrid();renderBank();
@@ -793,7 +793,7 @@ document.addEventListener('click',e=>{
 });
 $('#logout').onclick=()=>{
   $('#menu').classList.remove('open');
-  openModal(`<div class="big" style="background:#f43f5e22;color:var(--rd)">${svg('logout')}</div><h2 style="margin:0 0 6px">Đăng xuất?</h2><p style="color:var(--mu);margin:0 0 18px">Bạn có muốn đăng xuất không?</p><div style="display:flex;gap:10px"><button class="btn btn-ol btn-block" id="loNo">Ở lại</button><button class="btn btn-block" id="loYes" style="background:var(--rd);color:#fff">Đăng xuất</button></div>`,'sm-modal');
+  openModal(`<div class="big" style="background:#f43f5e22;color:var(--rd)">${svg('logout')}</div><h2 style="margin:0 0 6px">Đăng xuất?</h2><p style="color:var(--mu);margin:0 0 18px">Bạn có muốn đăng xuất không?</p><div style="display:flex;gap:10px"><button class="btn btn-ol btn-block" id="loNo">Không</button><button class="btn btn-block" id="loYes" style="background:var(--rd);color:#fff">Đăng xuất</button></div>`,'sm-modal');
   $('#loNo').onclick=closeModal;
   $('#loYes').onclick=async()=>{closeModal();if(sb)await sb.auth.signOut();S.me=null;await refresh();go('home');toast('Đã đăng xuất')};
 };
@@ -822,11 +822,16 @@ function renderCats(){
 }
 ['#q','#fRank','#fPrice','#fSort'].forEach(s=>$(s).addEventListener('input',renderGrid));
 function renderStats(){
-  const L=S.accs.filter(isLive),on=L.filter(a=>a.status!=='sold').length;
-  $('#stOn').textContent=on;$('#stSold').textContent=L.length-on;
-  $('#stMem').textContent=S.members==null?'—':S.members.toLocaleString('vi-VN');
-  $$('[data-cnt]').forEach(el=>el.textContent=L.filter(a=>a.status!=='sold'&&a.cat===el.dataset.cnt).length+' acc');
+  const L=S.accs.filter(isLive),on=L.filter(a=>a.status!=='sold').length,st=S.stats,fm=n=>Number(n).toLocaleString('vi-VN');
+  $('#stOn').textContent=fm(st?st.on_sale:on);$('#stSold').textContent=fm(st?st.sold:L.length-on);
+  const mem=st?st.members:S.members;$('#stMem').textContent=mem==null?'—':fm(mem);
+  $$('[data-cnt]').forEach(el=>{const n=st&&st.cats&&st.cats[el.dataset.cnt]!=null?st.cats[el.dataset.cnt]:L.filter(a=>a.status!=='sold'&&a.cat===el.dataset.cnt).length;el.textContent=n+' acc'});
 }
+async function loadStats(){
+  if(!sb)return;
+  try{const r=await sb.rpc('public_stats');if(!r.error&&r.data&&typeof r.data==='object'){S.stats=r.data;renderStats()}}catch(e){}
+}
+setInterval(loadStats,60000);
 function renderGrid(){
   if(!S.loaded){$('#grid').innerHTML='<div class="empty">Đang tải danh sách acc…</div>';return}
   const q=$('#q').value.trim().toLowerCase(),r=$('#fRank').value,p=$('#fPrice').value,so=$('#fSort').value;
@@ -865,9 +870,21 @@ function openAcc(id){
     <div class="pr" style="flex-direction:row;align-items:center"><div>${pc?`<s>${vnd(a.old_price)}</s>`:''}<span class="p" style="font-size:24px">${vnd(a.price)}</span></div>${sold?'<span class="st-b st-er">Đã bán</span>':(isA()||(S.me&&a.seller_id===S.me.id))?'':`<button class="btn btn-gd" id="buyBtn">${svg('cart')}Mua ngay</button>`}</div>
     ${isA()?`<div style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-ol" id="mEdit">${svg('edit')}Sửa acc</button><button class="btn btn-ol" id="mDel" style="color:var(--rd)">${svg('trash')}Xóa</button></div>`:''}
   </div></div>`);
-  if($('#buyBtn'))$('#buyBtn').onclick=()=>buy(a);
+  if($('#buyBtn'))$('#buyBtn').onclick=()=>confirmBuy(a);
   if($('#mEdit'))$('#mEdit').onclick=()=>{closeModal();S.edit=a.id;S.aTab='acc';go('admin')};
   if($('#mDel'))$('#mDel').onclick=()=>{closeModal();delAcc(a.id)};
+}
+function confirmBuy(a){
+  if(!S.me||isA()||S.me.balance<a.price)return buy(a);
+  openModal(`<div class="big">${svg('cart')}</div><h2 style="margin:0 0 6px">Xác nhận mua acc</h2><p style="color:var(--mu);margin:0 0 14px">Bạn có chắc chắn mua acc này?</p>
+  <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;text-align:left;margin-bottom:16px;line-height:1.6">
+    <div style="font-weight:700">#${acode(a.id)} - ${esc(a.title)}</div>
+    <div>Giá: <b style="color:var(--gd)">${vnd(a.price)}</b></div>
+    <div style="color:var(--mu);font-size:13px">Số dư sau khi mua: ${vnd(S.me.balance-a.price)}</div>
+  </div>
+  <div style="display:flex;gap:10px"><button class="btn btn-ol btn-block" id="cbNo">Không</button><button class="btn btn-gd btn-block" id="cbYes">Mua ngay</button></div>`,'sm-modal');
+  $('#cbNo').onclick=closeModal;
+  $('#cbYes').onclick=function(){this.disabled=true;this.textContent='Đang xử lý…';buy(a)};
 }
 async function buy(a){
   if(!S.me){closeModal();go('login');return}
@@ -1033,9 +1050,20 @@ async function saveCat(btn){
     S.catEdit=null;await refresh();toast(id?'Đã lưu danh mục':'Đã thêm danh mục','var(--ok)');
   }catch(e){btn.disabled=false;btn.textContent=lbl;toast(viErr(e.message||String(e)),'var(--rd)')}
 }
+async function loadAdminStats(){
+  if(!$('#statsWrap'))return;
+  try{const r=chk(await sb.rpc('admin_stats'));S.adminStats=(r&&r.rows)||[];renderAdminStats()}
+  catch(e){const w=$('#statsWrap');if(w)w.innerHTML='<div class="note"><i data-ic="info"></i><span>Chưa bật chức năng số liệu. Hãy chạy file <b>supabase-update-9.sql</b> trong Supabase rồi tải lại trang.</span></div>';paintIcons()}
+}
+function renderAdminStats(){
+  const w=$('#statsWrap');if(!w)return;
+  w.innerHTML=`<div class="note" style="margin-bottom:12px"><i data-ic="info"></i><span><b>Số khách thấy = số thật + số ảo.</b> Bạn đặt số bắt đầu (ví dụ 107), sau đó có người đăng, bán, mua thì số thật đổi nên số hiển thị tự cộng trừ theo (107 → 108...). Chỉ admin thấy số thật ở bảng này.</span></div>
+  <div class="tbl-w"><table class="tbl"><thead><tr><th>Mục</th><th>Số thật</th><th>Số ảo</th><th>Khách thấy</th><th>Đặt số khách thấy</th><th></th></tr></thead><tbody>${S.adminStats.map((r,i)=>`<tr><td><b>${esc(r.label)}</b></td><td>${r.real}</td><td style="color:var(--mu)">${r.offset>0?'+':''}${r.offset}</td><td style="color:var(--gd);font-weight:700">${r.display}</td><td><input class="inp" id="stv_${i}" inputmode="numeric" style="margin:0;width:110px" value="${r.display}"></td><td style="white-space:nowrap"><button class="btn btn-gd sm" data-act="statsave" data-i="${i}">Lưu</button> <button class="btn btn-ol sm" data-act="statreset" data-i="${i}">Về số thật</button></td></tr>`).join('')}</tbody></table></div>`;
+  paintIcons();
+}
 function renderAdmin(){
   if(!isA())return;S.dirty=false;
-  const T=[['acc',S.edit?'Sửa acc':'Đăng acc'],['list','Quản lý acc'],['pend','Duyệt acc'],['nap','Cộng tiền'],['card','Duyệt thẻ'],['wd','Rút tiền'],['chat','Chat'],['users','Người dùng'],['cats','Danh mục & Rank'],['fee','Phí'],['qr','Cài đặt']],pend=S.cards.filter(c=>c.status==='pending'),pendA=S.accs.filter(a=>a.approval==='pending'),pendW=S.wds.filter(w=>w.status==='pending'),chatUn=S.msgs.filter(m=>!m.read_at&&m.sender_role==='user').length,t=S.aTab;
+  const T=[['acc',S.edit?'Sửa acc':'Đăng acc'],['list','Quản lý acc'],['pend','Duyệt acc'],['nap','Cộng tiền'],['card','Duyệt thẻ'],['wd','Rút tiền'],['chat','Chat'],['users','Người dùng'],['cats','Danh mục & Rank'],['stats','Số liệu'],['fee','Phí'],['qr','Cài đặt']],pend=S.cards.filter(c=>c.status==='pending'),pendA=S.accs.filter(a=>a.approval==='pending'),pendW=S.wds.filter(w=>w.status==='pending'),chatUn=S.msgs.filter(m=>!m.read_at&&m.sender_role==='user').length,t=S.aTab;
   $('#aTabs').innerHTML=T.map(([k,l])=>`<button class="${t===k?'on':''}" data-at="${k}">${l}${k==='card'&&pend.length?`<i class="nb">${pend.length}</i>`:''}${k==='wd'&&pendW.length?`<i class="nb">${pendW.length}</i>`:''}${k==='pend'&&pendA.length?`<i class="nb">${pendA.length}</i>`:''}${k==='chat'&&chatUn?`<i class="nb">${chatUn}</i>`:''}</button>`).join('');
   const B=$('#aBody');
   if(t==='acc'){B.innerHTML=accForm();pvDisc();applyPending()}
@@ -1053,6 +1081,7 @@ function renderAdmin(){
     }
   }
   if(t==='chat'){B.innerHTML=chatAdminHtml();updateChat()}
+  if(t==='stats'){B.innerHTML='<div id="statsWrap"><p style="color:var(--mu)">Đang tải số liệu…</p></div>';loadAdminStats()}
   if(t==='nap')B.innerHTML=`<div class="box" style="max-width:460px"><h3>${svg('wallet')}Cộng tiền khi nhận chuyển khoản</h3><div class="fg"><label class="lb">Nội dung CK của khách (hoặc tên hiển thị)</label><input class="inp mono" id="n_k" placeholder="VD: NAPK7M2QX"></div><div class="fg"><label class="lb">Số tiền đã nhận (VNĐ)</label><input class="inp money" id="n_m" inputmode="numeric" placeholder="0"></div><button class="btn btn-gd btn-block" data-act="credit">Xác nhận cộng tiền</button></div>`;
   if(t==='card')B.innerHTML=pend.length?`<div class="tbl-w"><table class="tbl"><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Thẻ</th><th>Seri</th><th>Mã thẻ</th><th></th></tr></thead><tbody>${pend.map(c=>`<tr><td style="color:var(--mu)">${dtf(c.created_at)}</td><td>${esc(c.username)}</td><td>${esc(c.telco)} ${vnd(c.amount)}<br><small style="color:var(--gd)">Nhận ${vnd(c.received==null?c.amount:c.received)}${c.fee_percent>0?' (CK '+c.fee_percent+'%)':''}</small></td><td class="mono">${esc(c.serial)} ${cp(c.serial)}</td><td class="mono">${esc(c.pin)} ${cp(c.pin)}</td><td><button class="btn btn-gd sm" data-act="ap" data-id="${c.id}">Duyệt</button> <button class="btn btn-ol sm" style="color:var(--rd)" data-act="rj" data-id="${c.id}">Từ chối</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Không có thẻ chờ duyệt.</div>';
   if(t==='users')B.innerHTML=`<div class="tbl-w"><table class="tbl"><thead><tr><th>Tên</th><th>Họ tên</th><th>SĐT</th><th>Email</th><th>Nội dung nạp</th><th>Số dư</th><th>Quyền</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.full_name)}</td><td>${esc(u.phone)}</td><td>${esc(u.email)}</td><td class="mono">${esc(u.topup_code)} ${cp(u.topup_code)}</td><td style="color:var(--gd);font-weight:700">${vnd(u.balance)}</td><td>${u.role}</td><td>${u.role==='admin'?'':`<button class="btn btn-ol sm" data-act="chatuser" data-id="${u.id}" title="Nhắn tin">💬</button> <button class="btn btn-ol sm" style="color:var(--rd)" data-act="du" data-id="${u.id}">${svg('trash')}Xóa</button>`}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1113,6 +1142,11 @@ const actHandler=async e=>{
     if(act==='sitesave'){const a=$('#site_a').value.trim(),b=$('#site_b').value.trim(),full=$('#site_f').value.trim();
       if(!(a||b))return toast('Nhập tên website','var(--rd)');
       chk(await sb.from('settings').upsert({key:'site',value:{a:a,b:b,full:full||(a+b)},updated_at:new Date().toISOString()}));await refresh();toast('Đã đổi tên website','var(--ok)');return}
+    if(act==='statsave'||act==='statreset'){
+      const i=Number(b.dataset.i),r=S.adminStats[i];if(!r)return;const inp=$('#stv_'+i);
+      if(act==='statsave'&&(!inp||String(inp.value).trim()===''))return toast('Nhập số muốn hiển thị','var(--rd)');
+      const v=act==='statreset'?r.real:Number(String(inp.value).replace(/\D/g,''));
+      chk(await sb.rpc('admin_set_stat',{p_key:r.key,p_display:v}));await loadAdminStats();await loadStats();toast(act==='statreset'?'Đã về số thật':'Đã lưu: khách sẽ thấy '+v,'var(--ok)');return}
     if(act==='feesave'){const v=Number(String($('#fee_p').value).replace(',','.'));if($('#fee_p').value.trim()===''||isNaN(v)||v<0||v>100)return toast('Nhập phí từ 0 đến 100 (%)','var(--rd)');
       chk(await sb.from('settings').upsert({key:'fee',value:{percent:Math.round(v*100)/100},updated_at:new Date().toISOString()}));await refresh();toast('Đã lưu phí '+S.fee+'%','var(--ok)');return}
     if(act==='wdok'){const w=S.wds.find(x=>x.id===id);if(!w)return;if(!confirm('Xác nhận bạn ĐÃ chuyển '+vnd(w.amount)+' cho '+w.account_name+' ('+w.bank_name+' '+w.account_number+')?'))return;
