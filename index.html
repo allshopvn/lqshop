@@ -288,10 +288,10 @@ img{max-width:100%}
 .mgpre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .cropbox{position:relative;max-width:460px;margin:0 auto 12px;user-select:none;-webkit-user-select:none;overflow:hidden;border-radius:10px;background:#000}
 .cropbox img{width:100%;display:block;pointer-events:none}
-.crop{position:absolute;border:2px dashed var(--gd);box-shadow:0 0 0 9999px rgba(0,0,0,.55);touch-action:none;cursor:move}
-.crop .h{position:absolute;width:30px;height:30px;border:3px solid var(--gd);background:rgba(0,0,0,.3);touch-action:none}
-.crop .tl{left:-4px;top:-4px;border-right:0;border-bottom:0}.crop .tr{right:-4px;top:-4px;border-left:0;border-bottom:0}
-.crop .bl{left:-4px;bottom:-4px;border-right:0;border-top:0}.crop .br{right:-4px;bottom:-4px;border-left:0;border-top:0}
+.crop{position:absolute;border:calc(2px / var(--z,1)) dashed var(--gd);box-shadow:0 0 0 9999px rgba(0,0,0,.55);touch-action:none;cursor:move}
+.crop .h{position:absolute;width:calc(30px / var(--z,1));height:calc(30px / var(--z,1));border:calc(3px / var(--z,1)) solid var(--gd);background:rgba(0,0,0,.3);touch-action:none}
+.crop .tl{left:calc(-4px / var(--z,1));top:calc(-4px / var(--z,1));border-right:0;border-bottom:0}.crop .tr{right:calc(-4px / var(--z,1));top:calc(-4px / var(--z,1));border-left:0;border-bottom:0}
+.crop .bl{left:calc(-4px / var(--z,1));bottom:calc(-4px / var(--z,1));border-right:0;border-top:0}.crop .br{right:calc(-4px / var(--z,1));bottom:calc(-4px / var(--z,1));border-left:0;border-top:0}
 .mgnav{display:flex;justify-content:center;align-items:center;gap:16px;margin:8px 0 12px}
 .mgh{margin:18px 0 8px;font-size:13px;color:var(--mu);letter-spacing:.5px;text-transform:uppercase}
 .mgex{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mgex img{height:56px;border-radius:8px;border:1px solid var(--bd)}
@@ -348,6 +348,7 @@ select.inp option{color:#fff;background:#0f1424}
 .nav [data-go="history"],.nav #navChat,.nav #navWd{display:none!important}
 .evic{width:64px;height:64px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;margin:0 auto 14px;color:var(--gd)}
 .evic svg{width:30px;height:30px}
+.zw{position:relative;transform-origin:0 0;transition:transform .25s ease}
 </style>
 </head>
 <body>
@@ -1312,7 +1313,8 @@ function mgStep2(){
   return `<div class="box mg"><div class="note" style="margin-bottom:12px"><i data-ic="info"></i><span>Kéo khung vàng để di chuyển, kéo 4 góc để đổi kích thước vùng cắt.</span></div>
   <div class="mgmode"><button class="btn ${sync?'btn-ol':'btn-gd'}" data-m="mode" data-v="each">✂️ Tự cắt từng ảnh</button><button class="btn ${sync?'btn-gd':'btn-ol'}" data-m="mode" data-v="sync">⚡ Web tự cắt đồng bộ</button></div>
   ${sync?`<p class="mgtip">Một vùng cắt được áp dụng cho tất cả ảnh. Chọn nhanh hoặc tự kéo khung:</p><div class="mgpre">${pre.map(p=>`<button class="chip" data-m="pre" data-v="${p[0]}">${p[1]}</button>`).join('')}</div>`:'<p class="mgtip">Mỗi ảnh có vùng cắt riêng, bấm ‹ › để chuyển ảnh.</p>'}
-  <div class="cropbox" id="cropbox"><img src="${it.view}" alt="" draggable="false"><div class="crop" id="crop" style="${mgStyle(mgRect())}"><i class="h tl" data-h="tl"></i><i class="h tr" data-h="tr"></i><i class="h bl" data-h="bl"></i><i class="h br" data-h="br"></i></div></div>
+  <div class="cropbox" id="cropbox"><div class="zw" id="zw"><img src="${it.view}" alt="" draggable="false"><div class="crop" id="crop" style="${mgStyle(mgRect())}"><i class="h tl" data-h="tl"></i><i class="h tr" data-h="tr"></i><i class="h bl" data-h="bl"></i><i class="h br" data-h="br"></i></div></div></div>
+  <div class="mgmode" style="margin:0 0 8px"><button class="btn btn-ol sm" data-m="zout">🔍 Xem toàn ảnh</button><button class="btn btn-ol sm" data-m="zt">${S.zoomOn===false?'Tự phóng to: Tắt':'Tự phóng to: Bật'}</button></div>
   <div class="mgnav"><button class="btn btn-ol sm" data-m="cur" data-v="-1">‹</button><b>${M.cur+1} / ${M.items.length}</b><button class="btn btn-ol sm" data-m="cur" data-v="1">›</button></div>
   <button class="btn btn-ol btn-block" data-m="full">Chọn vùng cắt là toàn bộ ảnh</button>
   <button class="btn btn-ol btn-block" data-m="skipcrop" style="margin-top:8px">Bỏ qua cắt: dùng nguyên tất cả ảnh ›</button>
@@ -1361,6 +1363,7 @@ function renderMerge(){
   $('#mSteps').innerHTML=['Tải ảnh','Cắt ảnh','Cấu hình','Kết quả'].map((t,i)=>`<span class="${M.step===i+1?'on':''}">${i+1}. ${t}</span>`).join('');
   $('#mBody').innerHTML=[mgStep1,mgStep2,mgStep3,mgStep4][M.step-1]();
   paintIcons();
+  if(M.step===2)mgInitZoom();
   if(M.step===4)mgBuild();
 }
 async function mgBuild(){
@@ -1406,6 +1409,8 @@ document.addEventListener('click',e=>{
   else if(a==='cur')M.cur=mc(M.cur+Number(v),0,M.items.length-1);
   else if(a==='full'){if(M.mode==='sync')M.sync={x:0,y:0,w:1,h:1};else M.items[M.cur].crop={x:0,y:0,w:1,h:1}}
   else if(a==='adv')M.adv=!M.adv;
+  else if(a==='zout'){mgZoomReset($('#zw'));return}
+  else if(a==='zt')S.zoomOn=S.zoomOn===false;
   else if(a==='q')M.q=Number(v);
   else if(a==='optt')M.optOpen=!M.optOpen;
   else if(a==='crop')return mgOpenCrop(b.dataset.key,Number(b.dataset.i)||0);
@@ -1453,16 +1458,33 @@ window.addEventListener('pointermove',e=>{
   if(mgDrag.sc==='modal'||mgDrag.sc==='cover')S.mc.r=r;else{const M=S.m;if(M.mode==='sync')M.sync=r;else M.items[M.cur].crop=r}
   mgDrag.el.style.cssText=mgStyle(r);
 });
-window.addEventListener('pointerup',()=>{mgDrag=null});
+function mgZoomApply(zw,r){
+  if(!zw)return;
+  const m=.12,z=mc(1/(Math.max(r.w,r.h)*(1+2*m)),1,8),s=1/z,vx=mc(r.x+r.w/2-s/2,0,1-s),vy=mc(r.y+r.h/2-s/2,0,1-s),on=z>1.02;
+  zw.style.transform=on?`scale(${z}) translate(${-vx*100}%,${-vy*100}%)`:'none';
+  zw.parentElement.style.setProperty('--z',on?z:1);
+}
+function mgZoomReset(zw){if(!zw)return;zw.style.transform='none';zw.parentElement.style.setProperty('--z',1)}
+function mgInitZoom(){
+  const zw=$('#zw');if(!zw||S.zoomOn===false||!S.m||!S.m.items.length)return;
+  const r=mgRect();if(r.w<.98||r.h<.98){zw.style.transition='none';mgZoomApply(zw,r);void zw.offsetWidth;zw.style.transition=''}
+}
+window.addEventListener('pointerup',()=>{
+  const d=mgDrag;mgDrag=null;
+  if(!d||d.sc==='cover'||S.zoomOn===false||!d.el)return;
+  const zw=d.el.parentElement;if(zw&&zw.classList.contains('zw'))mgZoomApply(zw,d.sc==='modal'?S.mc.r:mgRect());
+});
 window.addEventListener('pointercancel',()=>{mgDrag=null});
 function mgOpenCrop(key,idx){
   const M=S.m,cv=key==='kills'?M.ex.kills[idx]:M.ex[key];if(!cv)return;
   S.mc={key:key,idx:idx,cv:cv,r:{x:0,y:0,w:1,h:1}};
-  openModal(`<h2 style="margin:0 0 6px">Cắt ảnh</h2><p class="mgtip">Kéo khung vàng để di chuyển, kéo 4 góc để đổi kích thước. Bấm "Không cắt" để dùng nguyên ảnh.</p><div class="cropbox"><img src="${mgUrl(cv,900)}" alt="" draggable="false"><div class="crop" data-sc="modal" style="${mgStyle(S.mc.r)}"><i class="h tl" data-h="tl"></i><i class="h tr" data-h="tr"></i><i class="h bl" data-h="bl"></i><i class="h br" data-h="br"></i></div></div><div class="mgacts"><button class="btn btn-gd" data-mc="ok">Cắt và dùng</button><button class="btn btn-ol" data-mc="full">Chọn toàn bộ ảnh</button><button class="btn btn-ol" data-mc="cancel">Không cắt</button></div>`);
+  openModal(`<h2 style="margin:0 0 6px">Cắt ảnh</h2><p class="mgtip">Kéo khung vàng để di chuyển, kéo 4 góc để đổi kích thước. Bấm "Không cắt" để dùng nguyên ảnh.</p><div class="cropbox"><div class="zw"><img src="${mgUrl(cv,900)}" alt="" draggable="false"><div class="crop" data-sc="modal" style="${mgStyle(S.mc.r)}"><i class="h tl" data-h="tl"></i><i class="h tr" data-h="tr"></i><i class="h bl" data-h="bl"></i><i class="h br" data-h="br"></i></div></div></div><div class="mgmode" style="margin:6px 0"><button class="btn btn-ol sm" data-mc="zout">🔍 Xem toàn ảnh</button><button class="btn btn-ol sm" data-mc="zt">${S.zoomOn===false?'Tự phóng to: Tắt':'Tự phóng to: Bật'}</button></div><div class="mgacts"><button class="btn btn-gd" data-mc="ok">Cắt và dùng</button><button class="btn btn-ol" data-mc="full">Chọn toàn bộ ảnh</button><button class="btn btn-ol" data-mc="cancel">Không cắt</button></div>`);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-mc]');if(!b||!S.mc)return;const a=b.dataset.mc,M=S.m;
-  if(a==='full'){S.mc.r={x:0,y:0,w:1,h:1};const el=document.querySelector('.crop[data-sc="modal"]');if(el)el.style.cssText=mgStyle(S.mc.r);return}
+  if(a==='zout'){mgZoomReset(document.querySelector('#modal .zw'));return}
+  if(a==='zt'){S.zoomOn=S.zoomOn===false;b.textContent=S.zoomOn===false?'Tự phóng to: Tắt':'Tự phóng to: Bật';if(S.zoomOn===false)mgZoomReset(document.querySelector('#modal .zw'));return}
+  if(a==='full'){mgZoomReset(document.querySelector('#modal .zw'));S.mc.r={x:0,y:0,w:1,h:1};const el=document.querySelector('.crop[data-sc="modal"]');if(el)el.style.cssText=mgStyle(S.mc.r);return}
   if(a==='ok'){const q=S.mc,cv=q.cv,r=q.r,sw=Math.max(8,r.w*cv.width),sh=Math.max(8,r.h*cv.height),c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);c.getContext('2d').drawImage(cv,r.x*cv.width,r.y*cv.height,sw,sh,0,0,c.width,c.height);if(q.key==='kills')M.ex.kills[q.idx]=c;else M.ex[q.key]=c}
   S.mc=null;closeModal();renderMerge();
 });
