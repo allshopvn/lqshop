@@ -349,6 +349,16 @@ select.inp option{color:#fff;background:#0f1424}
 .evic{width:64px;height:64px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;margin:0 auto 14px;color:var(--gd)}
 .evic svg{width:30px;height:30px}
 .zw{position:relative;transform-origin:0 0;transition:transform .25s ease}
+.dlink{cursor:pointer}.dlink:hover{color:var(--gd)}
+.doc{padding:22px 20px 26px}.doc h2{margin:0 40px 4px 0;font-size:22px}.doc .upd{color:var(--mu);font-size:13px;margin:0 0 14px}
+.doc h3{margin:20px 0 6px;font-size:16px;color:var(--gd)}
+.doc p,.doc li{line-height:1.65;font-size:14.5px}.doc p{margin:6px 0}.doc ul,.doc ol{padding-left:20px;margin:6px 0}
+.doc .st{display:flex;gap:12px;margin:14px 0}.doc .st .n{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gd2),var(--gd));color:#1a1200;display:grid;place-items:center;font-size:14px;font-weight:800}
+.doc .st h3{margin:2px 0 4px}.doc .st>div:last-child{min-width:0;flex:1}
+.doc .note2{border:1px solid #f5b942;background:rgba(245,185,66,.12);border-radius:12px;padding:10px 12px;margin:14px 0;font-size:14px;line-height:1.6}
+.doc details{border:1px solid var(--bd);border-radius:12px;margin:8px 0;background:var(--bg2)}
+.doc summary{cursor:pointer;padding:12px 14px;font-weight:600;line-height:1.5}
+.doc details p{padding:0 14px 12px;margin:0}
 </style>
 </head>
 <body>
@@ -455,6 +465,7 @@ select.inp option{color:#fff;background:#0f1424}
         <div class="rowx"><label><input type="checkbox" checked> Ghi nhớ</label><span class="lnk" id="forgot">Quên mật khẩu?</span></div>
         <button class="btn btn-gd btn-block" type="submit"><i data-ic="login"></i>Đăng nhập</button>
         <p class="foot-t">Chưa có tài khoản? <span class="lnk" data-go="register">Đăng ký ngay</span></p>
+      <p style="margin:14px 0 0;font-size:13px;color:var(--mu);text-align:center">Khi đăng nhập, bạn đồng ý với <span class="lnk" data-doc="terms">điều khoản sử dụng</span> của shop.</p>
       </form>
     </div>
   </section>
@@ -470,7 +481,7 @@ select.inp option{color:#fff;background:#0f1424}
         <div class="fg"><label class="lb" for="ru">Tên hiển thị</label><input class="inp" id="ru" placeholder="3-20 ký tự: chữ thường, số, _" autocomplete="username"><div class="err" id="eRu"></div></div>
         <div class="fg"><label class="lb" for="rp">Mật khẩu</label><input class="inp" id="rp" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password"><div class="err" id="eRp"></div></div>
         <div class="fg"><label class="lb" for="rp2">Nhập lại mật khẩu</label><input class="inp" id="rp2" type="password" placeholder="••••••••" autocomplete="new-password"><div class="err" id="eRp2"></div></div>
-        <div class="rowx"><label><input type="checkbox" id="agree" checked> Tôi đồng ý với <span class="lnk">điều khoản</span></label></div>
+        <div class="rowx"><label><input type="checkbox" id="agree" checked> Tôi đồng ý với <span class="lnk" data-doc="terms">điều khoản</span></label></div>
         <button class="btn btn-gd btn-block" type="submit"><i data-ic="userplus"></i>Đăng ký</button>
         <p class="foot-t">Đã có tài khoản? <span class="lnk" data-go="login">Đăng nhập</span></p>
       </form>
@@ -617,7 +628,7 @@ select.inp option{color:#fff;background:#0f1424}
   <div class="wrap">
     <div class="ft">
       <div><div class="logo" style="margin-bottom:10px"><div class="gem" data-ic="crown"></div><span style="color:var(--tx)"><x-n data-brand="a">LQ</x-n><b data-brand="b">SHOP</b></span></div><p style="margin:0;max-width:380px">Hệ thống mua bán tài khoản Liên Quân Mobile tự động, uy tín và an toàn. Hoạt động 24/7.</p></div>
-      <div><h4>Hỗ trợ</h4><ul><li>Hướng dẫn mua acc</li><li>Chính sách bảo hành</li><li>Câu hỏi thường gặp</li></ul></div>
+      <div><h4>Hỗ trợ</h4><ul><li><span class="dlink" data-doc="guide">Hướng dẫn mua acc</span></li><li><span class="dlink" data-doc="warranty">Chính sách bảo hành</span></li><li><span class="dlink" data-doc="faq">Câu hỏi thường gặp</span></li><li><span class="dlink" data-doc="terms">Điều khoản sử dụng</span></li></ul></div>
       <div><h4>Liên hệ</h4><ul><li>Hotline:0358046392</li><li>Facebook: Văn Duy <x-n data-brand="full">LQ Shop</x-n></li><li>Zalo hỗ trợ 24/7: 0383256544</li></ul></div>
     </div>
     <div class="copy">© 2026 <x-n data-brand="full">LQ Shop</x-n>. Shop LQ.</div>
@@ -1613,6 +1624,78 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&(e.target.id==='chatIn'||e.target.id==='chatInA')){e.preventDefault();e.target.form.requestSubmit()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateChat()});
+
+/* ---------- trang nội dung: điều khoản, hướng dẫn, bảo hành, câu hỏi thường gặp ---------- */
+function docPage(key){
+  const nm=esc(siteVal('full')),UPD='<p class="upd">Cập nhật lần cuối: tháng 12/2026</p>';
+  if(key==='terms')return {title:'Điều khoản sử dụng',html:UPD+`
+<p>Khi đăng ký, đăng nhập hoặc sử dụng website <b>${nm}</b>, bạn xác nhận đã đọc, hiểu và đồng ý với toàn bộ điều khoản dưới đây. Nếu không đồng ý, vui lòng ngừng sử dụng website.</p>
+<h3>1. Tài khoản người dùng</h3>
+<ul><li>Đăng ký bằng email thật và xác nhận email; thông tin cung cấp phải chính xác.</li><li>Bạn tự bảo mật mật khẩu. Mọi hoạt động từ tài khoản của bạn được xem là do bạn thực hiện. Hãy báo ngay cho admin nếu nghi ngờ bị lộ tài khoản.</li><li>Mỗi người nên dùng một tài khoản, không tạo nhiều tài khoản để trục lợi.</li><li>Shop có quyền tạm khóa hoặc xóa tài khoản vi phạm điều khoản.</li></ul>
+<h3>2. Mua acc</h3>
+<ul><li>Giá hiển thị trên website là giá bán (đã gồm giảm giá nếu có). Số dư bị trừ ngay khi bạn xác nhận “Mua ngay”.</li><li>Thông tin tài khoản game hiện ngay sau khi mua thành công và được lưu trong <b>Lịch sử → Acc đã mua</b>.</li><li>Mỗi acc chỉ bán cho một người. Giao dịch đã hoàn tất không hủy, không đổi trả theo nhu cầu cá nhân; chỉ xử lý theo <b>Chính sách bảo hành</b>.</li><li>Sau khi nhận acc, bạn cần đăng nhập kiểm tra và đổi mật khẩu, thông tin bảo mật ngay.</li></ul>
+<h3>3. Nạp tiền và số dư</h3>
+<ul><li><b>Chuyển khoản:</b> ghi đúng nội dung chuyển khoản riêng của tài khoản bạn. Admin kiểm tra và cộng số dư thủ công. Nếu ghi sai nội dung, hãy nhắn admin kèm ảnh biên lai để được hỗ trợ.</li><li><b>Thẻ cào:</b> nhập đúng nhà mạng, mệnh giá, số seri và mã thẻ. Số tiền bạn nhận bằng mệnh giá trừ chiết khấu hiển thị tại thời điểm gửi thẻ. Thẻ sai mệnh giá, đã sử dụng hoặc bị lỗi sẽ không được cộng tiền.</li><li>Số dư chỉ dùng để mua acc và các dịch vụ trên website, không phải tài khoản ngân hàng hay ví điện tử và không sinh lãi.</li><li>Nghiêm cấm nạp bằng thẻ hoặc tiền có nguồn gốc không hợp pháp. Shop có quyền khóa tài khoản và thu hồi số dư liên quan.</li></ul>
+<h3>4. Rút tiền</h3>
+<ul><li>Bạn có thể rút số dư về ngân hàng hoặc ví MoMo, tối thiểu <b>10.000đ</b> mỗi lần.</li><li>Số tiền được trừ khỏi số dư ngay khi gửi yêu cầu và ở trạng thái <b>Chờ duyệt</b>. Admin chuyển khoản thủ công rồi duyệt thành công. Nếu yêu cầu bị từ chối, tiền được hoàn lại vào số dư.</li><li>Bạn chịu trách nhiệm về thông tin nhận tiền. Shop không chịu trách nhiệm nếu bạn nhập sai thông tin.</li><li>Shop có quyền từ chối hoặc tạm hoãn khi nghi ngờ gian lận.</li></ul>
+<h3>5. Đăng bán acc</h3>
+<ul><li>Hiện chỉ nhận acc <b>thông tin trắng, không liên kết</b>. Các loại thông tin khác đang được cập nhật; nếu đăng, admin sẽ không duyệt.</li><li>Acc chỉ hiện công khai sau khi admin kiểm tra và duyệt. Admin có quyền từ chối hoặc xóa acc không đạt yêu cầu.</li><li>Người bán cam kết là chủ sở hữu hợp pháp, thông tin chính xác, không bán một acc ở nhiều nơi và <b>không lấy lại hay khôi phục acc sau khi đã bán</b>.</li><li>Khi acc bán được, người bán nhận số tiền sau khi trừ phí dịch vụ theo tỷ lệ phần trăm được công bố trên trang Đăng bán tại thời điểm bán. Tiền được cộng vào số dư.</li><li>Nếu có hành vi lừa đảo hoặc thu hồi acc đã bán, shop có quyền khóa tài khoản và giữ lại số dư để xử lý khiếu nại, hoàn tiền cho người mua.</li></ul>
+<h3>6. Ghép ảnh acc</h3>
+<p>Dịch vụ ghép ảnh tính phí theo số ảnh với mức phí hiển thị trên trang (admin sử dụng miễn phí). Phí của những ảnh đã ghép không được hoàn lại. Ảnh bạn tải lên phải thuộc quyền sử dụng của bạn và không vi phạm pháp luật.</p>
+<h3>7. Hành vi bị cấm</h3>
+<ul><li>Gian lận, lợi dụng lỗi hệ thống, tấn công hoặc can thiệp trái phép vào website và dữ liệu.</li><li>Dùng thông tin giả, mạo danh admin hoặc người khác.</li><li>Spam, quấy rối, xúc phạm trong mục chat; đăng nội dung vi phạm pháp luật.</li><li>Mua bán acc có nguồn gốc bất hợp pháp.</li></ul>
+<h3>8. Rủi ro và giới hạn trách nhiệm</h3>
+<ul><li><b>${nm}</b> là website trung gian mua bán tài khoản game, không liên kết hay được bảo trợ bởi nhà phát hành game.</li><li>Việc mua bán tài khoản game có thể không được nhà phát hành cho phép. Bạn tự cân nhắc rủi ro khi tham gia.</li><li>Shop không chịu trách nhiệm khi nhà phát hành khóa hoặc xử phạt tài khoản do hành vi của người dùng sau khi nhận acc, hoặc do nhà phát hành thay đổi chính sách, nằm ngoài phạm vi chính sách bảo hành.</li><li>Website có thể tạm ngừng để bảo trì hoặc do sự cố ngoài ý muốn. Mức bồi thường tối đa cho một khiếu nại không vượt quá giá trị giao dịch phát sinh khiếu nại đó.</li></ul>
+<h3>9. Thông tin cá nhân</h3>
+<ul><li><b>Thông tin thu thập:</b> email, tên hiển thị, họ tên và số điện thoại (nếu bạn cung cấp), lịch sử giao dịch, thông tin nhận tiền khi rút, nội dung chat với admin.</li><li><b>Mục đích:</b> vận hành tài khoản, xử lý giao dịch, hỗ trợ và ngăn chặn gian lận.</li><li>Shop không bán thông tin của bạn cho bên thứ ba. Dữ liệu được lưu trên hệ thống đám mây có phân quyền; admin chỉ xem thông tin cần thiết để xử lý giao dịch và hỗ trợ.</li><li>Bạn xem và cập nhật thông tin ở mục <b>Tài khoản</b>. Muốn xóa tài khoản, hãy nhắn admin qua mục Chat (dữ liệu giao dịch cần thiết có thể được giữ lại để giải quyết khiếu nại).</li></ul>
+<h3>10. Thay đổi điều khoản và liên hệ</h3>
+<p>Shop có thể cập nhật điều khoản; việc bạn tiếp tục sử dụng sau khi cập nhật được xem là đồng ý. Mọi thắc mắc, hãy nhắn admin qua nút 💬 Chat hoặc liên hệ theo thông tin ở cuối trang.</p>`};
+  if(key==='guide')return {title:'Hướng dẫn mua acc',html:`<p>Mua acc trên <b>${nm}</b> chỉ với vài bước đơn giản:</p>
+<div class="st"><div class="n">1</div><div><h3>Tạo tài khoản và đăng nhập</h3><p>Bấm <b>Đăng ký</b>, nhập email, tên hiển thị và mật khẩu (nên từ 8 ký tự). Mở email, bấm link xác nhận (kiểm tra cả mục thư rác), rồi quay lại <b>Đăng nhập</b>. Quên mật khẩu? Bấm “Quên mật khẩu?” để nhận link đặt lại qua email.</p></div></div>
+<div class="st"><div class="n">2</div><div><h3>Nạp tiền vào tài khoản</h3><p>Vào mục <b>Nạp tiền</b> (trên menu hoặc nút + cạnh số dư).</p><ul><li><b>Chuyển khoản:</b> quét mã QR hoặc chuyển theo thông tin ngân hàng, ghi <b>đúng nội dung chuyển khoản riêng</b> của bạn (có nút Sao chép). Admin kiểm tra và cộng số dư.</li><li><b>Thẻ cào:</b> chọn nhà mạng, mệnh giá, nhập số seri và mã thẻ rồi bấm <b>Gửi thẻ</b>. Số tiền nhận (đã trừ chiết khấu nếu có) hiện ngay trên nút mệnh giá. Chờ admin duyệt; thẻ sai hoặc đã dùng sẽ báo “Thẻ lỗi hoặc đã được sử dụng”.</li></ul><p>Theo dõi tại <b>Lịch sử → Nạp tiền</b>.</p></div></div>
+<div class="st"><div class="n">3</div><div><h3>Chọn acc ưng ý</h3><p>Ở Trang chủ, chọn danh mục hoặc dùng ô tìm kiếm, lọc theo rank, khoảng giá, sắp xếp theo giá hoặc số skin. Acc có nhãn <b>Còn</b> hoặc <b>Đã bán</b>, nhãn giảm giá và giá gốc gạch ngang. Bấm <b>Xem acc</b> để xem ảnh, rank, số tướng, số skin và mô tả chi tiết.</p></div></div>
+<div class="st"><div class="n">4</div><div><h3>Bấm mua</h3><p>Bấm <b>Mua ngay</b>, kiểm tra lại thông tin trong hộp xác nhận rồi chọn <b>Mua ngay</b> lần nữa (chọn <b>Không</b> nếu muốn hủy). Nếu thiếu tiền, web báo số tiền cần nạp thêm.</p></div></div>
+<div class="st"><div class="n">5</div><div><h3>Nhận tài khoản</h3><p>Thông tin đăng nhập acc hiện ngay sau khi mua thành công, có nút <b>Sao chép</b>. Bạn xem lại bất cứ lúc nào ở <b>Lịch sử → Acc đã mua</b>.</p></div></div>
+<div class="st"><div class="n">6</div><div><h3>Kiểm tra và bảo mật acc</h3><p>Đăng nhập acc ngay để kiểm tra, sau đó đổi mật khẩu và thông tin bảo mật. Nếu acc có lỗi hoặc sai mô tả, hãy báo admin sớm theo <b>Chính sách bảo hành</b>.</p></div></div>
+<div class="note2">💬 Cần hỗ trợ? Bấm nút <b>Chat</b> (góc dưới bên phải) để nhắn trực tiếp với admin. Admin không bao giờ yêu cầu bạn cung cấp mật khẩu tài khoản web.</div>`};
+  if(key==='warranty')return {title:'Chính sách bảo hành',html:UPD+`
+<div class="note2"><b>Bảo hành đăng nhập trọn đời. Lỗi acc hoàn tiền 100%.</b> Hỗ trợ đổi thông tin miễn phí.</div>
+<h3>1. Acc được bảo hành khi</h3>
+<ul><li>Tài khoản, mật khẩu shop giao không đăng nhập được ngay khi nhận.</li><li>Thông tin acc khác đáng kể so với mô tả và ảnh trên web (rank, số tướng, số skin, skin SSS...).</li><li>Acc bị người bán cũ lấy lại hoặc khôi phục do lỗi từ thông tin bàn giao ban đầu.</li></ul>
+<h3>2. Hướng xử lý</h3>
+<ol><li>Hỗ trợ khắc phục: lấy lại quyền đăng nhập, cập nhật hoặc đổi thông tin miễn phí.</li><li>Đổi sang acc khác có giá trị tương đương (nếu có).</li><li>Nếu không khắc phục hoặc đổi được: <b>hoàn tiền 100%</b> giá mua vào số dư tài khoản trên web. Bạn có thể rút số dư về ngân hàng hoặc ví MoMo theo quy định (tối thiểu 10.000đ).</li></ol>
+<h3>3. Cách gửi yêu cầu bảo hành</h3>
+<p>Nhắn admin qua nút <b>💬 Chat</b>, kèm: mã acc (dạng <b>#ABC123</b>), mô tả lỗi, ảnh chụp hoặc video quay màn hình lúc gặp lỗi. Shop tiếp nhận và phản hồi trong thời gian sớm nhất. Trường hợp cần xác minh với người bán có thể mất thêm thời gian.</p>
+<h3>4. Thời hạn</h3>
+<ul><li><b>Lỗi đăng nhập</b> do thông tin shop bàn giao: bảo hành <b>trọn đời</b>, miễn là acc chưa bị bạn hoặc bên thứ ba thay đổi sai lệch.</li><li><b>Sai khác so với mô tả:</b> hãy kiểm tra và báo trong vòng <b>24 giờ</b> kể từ khi nhận acc.</li></ul>
+<h3>5. Các trường hợp không bảo hành</h3>
+<ul><li>Bạn tự ý bán lại, cho tặng hoặc chia sẻ acc cho người khác.</li><li>Acc bị khóa do hành vi của người mua sau khi nhận (dùng phần mềm gian lận, vi phạm điều khoản game...).</li><li>Mất acc do bạn quên hoặc để lộ mật khẩu, bị lừa đảo hoặc bị chiếm đoạt sau khi nhận.</li><li>Nhà phát hành game thay đổi chính sách, nội dung (skin, tướng hết hiệu lực...) hoặc xóa, khóa acc không xuất phát từ thông tin bàn giao ban đầu.</li><li>Yêu cầu quá thời hạn, thiếu bằng chứng, hoặc cung cấp thông tin sai sự thật.</li></ul>
+<h3>6. Lưu ý</h3>
+<p>Đổi mật khẩu sau khi nhận acc là khuyến nghị và <b>không làm mất bảo hành</b>. Nếu liên kết hoặc đổi các thông tin bảo mật khác, hãy chụp màn hình lưu lại. Chính sách này không áp dụng cho các giao dịch đã bị shop xác định là gian lận.</p>`};
+  if(key==='faq'){
+    const Q=(q,a)=>`<details><summary>${q}</summary><p>${a}</p></details>`;
+    return {title:'Câu hỏi thường gặp',html:
+Q('Mua xong tôi nhận tài khoản ở đâu?','Thông tin đăng nhập acc hiện ngay sau khi mua thành công. Bạn xem lại bất cứ lúc nào tại <b>Lịch sử → Acc đã mua</b>.')
++Q('Nạp tiền bằng chuyển khoản bao lâu thì có tiền?','Admin kiểm tra và cộng số dư thủ công nên cần một khoảng thời gian. Hãy ghi đúng nội dung chuyển khoản riêng của bạn. Nếu chờ lâu, nhắn admin qua nút Chat kèm ảnh biên lai.')
++Q('Tôi chuyển khoản nhưng quên ghi hoặc ghi sai nội dung?','Đừng lo, hãy nhắn admin qua nút Chat kèm ảnh biên lai chuyển khoản và tên đăng nhập của bạn để được kiểm tra và cộng tiền.')
++Q('Nạp thẻ cào có bị trừ chiết khấu không?','Nếu shop đang áp dụng chiết khấu, số tiền bạn nhận hiện ngay trên nút mệnh giá trước khi gửi thẻ. Ví dụ chiết khấu 10% thì nạp thẻ 100.000đ nhận 90.000đ.')
++Q('Vì sao thẻ của tôi báo “Thẻ lỗi hoặc đã được sử dụng”?','Admin đã kiểm tra và thẻ không hợp lệ: sai mệnh giá, sai seri hoặc mã thẻ, hoặc thẻ đã được dùng. Bạn kiểm tra lại thẻ; nếu cho rằng nhầm lẫn, hãy nhắn admin qua Chat.')
++Q('Tôi quên mật khẩu thì làm sao?','Ở trang Đăng nhập, bấm <b>Quên mật khẩu?</b>, nhập email đã đăng ký để nhận link đặt lại mật khẩu.')
++Q('Tôi không nhận được email xác nhận?','Hãy kiểm tra mục thư rác (Spam) và chắc chắn bạn nhập đúng email. Nếu vẫn không thấy sau vài phút, đăng ký lại hoặc nhắn admin để được hỗ trợ.')
++Q('“Thông tin trắng, không liên kết” nghĩa là gì?','Là acc chưa liên kết số điện thoại, email hay giấy tờ cá nhân của người khác, để người mua dễ dàng đổi sang thông tin của mình.')
++Q('Tôi mua rồi có hoàn tiền được không?','Giao dịch đã hoàn tất không đổi trả theo nhu cầu cá nhân. Nếu acc lỗi hoặc sai mô tả, bạn được xử lý theo <b>Chính sách bảo hành</b> (lỗi acc hoàn tiền 100%).')
++Q('Làm sao để đăng bán acc của tôi?','Vào mục <b>Đăng bán</b>, nhập thông tin acc, ảnh và tài khoản, mật khẩu rồi gửi duyệt. Hiện chỉ nhận acc thông tin trắng, không liên kết. Acc hiện công khai sau khi admin duyệt.')
++Q('Bán acc xong tôi nhận bao nhiêu tiền?','Bạn nhận giá bán trừ phí dịch vụ theo tỷ lệ phần trăm hiển thị trên trang Đăng bán. Ví dụ acc 50.000đ, phí 5% thì bạn nhận 47.500đ vào số dư.')
++Q('Rút tiền thế nào, tối thiểu bao nhiêu?','Vào mục <b>Rút tiền</b>, chọn ngân hàng hoặc ví MoMo, nhập số tiền (tối thiểu 10.000đ) và thông tin nhận tiền. Yêu cầu ở trạng thái Chờ duyệt cho đến khi admin chuyển khoản. Nếu bị từ chối, tiền được hoàn lại vào số dư.')
++Q('Ghép ảnh acc có mất phí không?','Có, mỗi ảnh đưa lên tính một khoản phí nhỏ trừ vào số dư (mức phí hiển thị đầu trang Ghép ảnh). Admin ghép ảnh miễn phí.')
++Q('Tài khoản, mật khẩu acc có bị lộ không?','Tài khoản và mật khẩu acc chỉ hiển thị cho người đã mua, người đăng acc đó và admin. Người khác không xem được. Bạn nên đổi mật khẩu ngay sau khi nhận acc.')
++Q('Tôi muốn đổi họ tên hoặc số điện thoại?','Vào <b>Tài khoản</b> và cập nhật ở mục Thông tin cá nhân.')
++Q('Liên hệ hỗ trợ ở đâu?','Bấm nút <b>💬 Chat</b> ở góc dưới bên phải để nhắn trực tiếp với admin, hoặc liên hệ theo hotline, Zalo ở cuối trang.')};
+  }
+  return {title:'',html:''};
+}
+function openDoc(key){const d=docPage(key);if(!d.title)return;openModal('<div class="doc"><h2>'+d.title+'</h2>'+d.html+'</div>','doc-modal');const m=$('#modal');if(m)m.scrollTop=0}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-doc]');if(d){e.preventDefault();openDoc(d.dataset.doc)}});
 
 /* ---------- khởi động ---------- */
 S.m=newMerge();paintIcons();renderTicker();renderAmts();go('home');renderCats();renderStats();renderGrid();renderBank();
