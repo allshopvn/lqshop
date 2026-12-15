@@ -359,6 +359,32 @@ select.inp option{color:#fff;background:#0f1424}
 .doc details{border:1px solid var(--bd);border-radius:12px;margin:8px 0;background:var(--bg2)}
 .doc summary{cursor:pointer;padding:12px 14px;font-weight:600;line-height:1.5}
 .doc details p{padding:0 14px 12px;margin:0}
+.nov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:300}
+.nov.open{display:flex}
+.nbox{width:min(100%,540px);max-height:86vh;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #000a}
+.nbox .nh2{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:18px 12px 16px}
+.nbox .nh2 b{text-align:center;font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.nbox .nx{background:none;border:0;font-size:34px;line-height:1;cursor:pointer;opacity:.6;padding:0;justify-self:end}
+.nbox .nbd{padding:22px 20px;text-align:center;font-size:20px;line-height:1.45;overflow:auto;flex:1;word-break:break-word}
+.nbox .nbd a{text-decoration:underline}
+.nbox .nf2{padding:14px 20px;display:flex;justify-content:flex-end}
+.nbox .nok{font-weight:800;font-size:16px;padding:12px 26px;cursor:pointer;border-radius:4px;text-transform:uppercase}
+.nbox.light{background:#fff;color:#111}
+.nbox.light .nh2{border-bottom:1px solid #e5e7eb}.nbox.light .nh2 b{color:#e11d2e}.nbox.light .nx{color:#555}
+.nbox.light .nbd a{color:#e11d2e}
+.nbox.light .nf2{border-top:1px solid #e5e7eb}
+.nbox.light .nok{background:#fff;border:3px solid #2bc3d6;color:#17a2b8}
+.nbox.dark{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.nbox.dark .nh2{border-bottom:1px solid var(--bd)}.nbox.dark .nh2 b{color:var(--gd)}.nbox.dark .nx{color:var(--tx)}
+.nbox.dark .nbd a{color:var(--gd)}
+.nbox.dark .nf2{border-top:1px solid var(--bd)}
+.nbox.dark .nok{background:linear-gradient(135deg,var(--gd2),var(--gd));border:0;color:#1a1200}
+.edtb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.edtb button,.edtb select{padding:7px 11px;font-size:14px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);cursor:pointer;margin:0;width:auto}
+.edtb .sw2{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid var(--bd)}
+.edtb input[type=color]{width:34px;height:30px;padding:0;margin:0;border:1px solid var(--bd);border-radius:8px;background:none;cursor:pointer}
+.edbody{min-height:170px;border:1px solid var(--bd);border-radius:12px;padding:14px;text-align:center;font-size:18px;line-height:1.5;outline:none}
+.edbody.light{background:#fff;color:#111}.edbody.dark{background:var(--card);color:var(--tx)}
 </style>
 </head>
 <body>
@@ -646,6 +672,7 @@ select.inp option{color:#fff;background:#0f1424}
 <div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<div class="nov" id="nov"><div class="nbox light" id="nbox"></div></div>
 <button class="fab" id="fab" aria-label="Chat" style="display:none">💬<span class="bdg" id="fabN" style="display:none"></span></button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -663,7 +690,7 @@ const SB_URL="https://dnjtfyviroswhyiipgwb.supabase.co",SB_KEY="sb_publishable_h
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 const RANKS=['Kim Cương','Tinh Anh','Cao Thủ','Chiến Tướng','Thách Đấu'],CATS=['VIP','Random','Trắng TT','Giá rẻ'],GAME='Liên Quân Mobile';
 const DEF_CATS=[{id:'d1',name:'VIP',description:'Full skin SSS, rank Thách Đấu',image_url:'acc1.jpg'},{id:'d2',name:'Random',description:'Thử vận may chỉ từ 20K',image_url:'acc2.jpg'},{id:'d3',name:'Trắng TT',description:'Đổi được SĐT, email',image_url:'acc3.jpg'},{id:'d4',name:'Giá rẻ',description:'Dưới 200K, nhiều tướng',image_url:'acc4.jpg'}],DEF_RANKS=RANKS.map((n,i)=>({id:'r'+i,name:n}));
-const S={stats:null,adminStats:[],recent:[],site:null,msgs:[],chatOk:false,chatUser:null,cardFee:null,mergeFee:null,wds:[],wdOk:false,fee:null,m:null,pendingImg:null,pendingFill:null,dirty:false,cats:DEF_CATS,ranks:DEF_RANKS,catsOk:false,catEdit:null,me:null,members:null,accs:[],sec:{},buys:[],txns:[],cards:[],users:[],bank:{},cat:'',amt:50000,view:'home',hTab:'buy',aTab:'acc',edit:null,loaded:false};
+const S={notice:null,stats:null,adminStats:[],recent:[],site:null,msgs:[],chatOk:false,chatUser:null,cardFee:null,mergeFee:null,wds:[],wdOk:false,fee:null,m:null,pendingImg:null,pendingFill:null,dirty:false,cats:DEF_CATS,ranks:DEF_RANKS,catsOk:false,catEdit:null,me:null,members:null,accs:[],sec:{},buys:[],txns:[],cards:[],users:[],bank:{},cat:'',amt:50000,view:'home',hTab:'buy',aTab:'acc',edit:null,loaded:false};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chk=r=>{if(r.error)throw r.error;return r.data};
 const isA=()=>!!S.me&&S.me.role==='admin';
@@ -686,8 +713,8 @@ async function refresh(soft){
   if(!sb){S.loaded=true;renderAll();return}
   try{
     const s=(await sb.auth.getSession()).data.session,uid=s&&s.user.id;
-    const [ra,rb,rc,rcat,rrk]=await Promise.all([sb.from('accounts').select('*').order('created_at',{ascending:false}),sb.from('settings').select('key,value').in('key',['bank','fee','merge_fee','card_fee','site']),sb.rpc('member_count'),sb.from('categories').select('*').order('sort').order('created_at'),sb.from('ranks').select('*').order('sort').order('created_at')]);
-    S.catsOk=!rcat.error&&!rrk.error;S.cats=rcat.error?DEF_CATS:(rcat.data||[]);S.ranks=rrk.error?DEF_RANKS:(rrk.data||[]);S.accs=ra.data||[];{const st={};(rb.data||[]).forEach(x=>st[x.key]=x.value);S.bank=st.bank||{};S.fee=st.fee&&st.fee.percent!=null?Number(st.fee.percent):null;S.mergeFee=st.merge_fee&&st.merge_fee.amount!=null?Number(st.merge_fee.amount):null;S.cardFee=st.card_fee&&st.card_fee.percent!=null?Number(st.card_fee.percent):null;S.site=st.site||null}S.members=rc.error||rc.data==null?null:Number(rc.data);S.me=null;S.sec={};S.buys=[];S.txns=[];S.cards=[];S.users=[];S.wds=[];S.msgs=[];
+    const [ra,rb,rc,rcat,rrk]=await Promise.all([sb.from('accounts').select('*').order('created_at',{ascending:false}),sb.from('settings').select('key,value').in('key',['bank','fee','merge_fee','card_fee','site','notice']),sb.rpc('member_count'),sb.from('categories').select('*').order('sort').order('created_at'),sb.from('ranks').select('*').order('sort').order('created_at')]);
+    S.catsOk=!rcat.error&&!rrk.error;S.cats=rcat.error?DEF_CATS:(rcat.data||[]);S.ranks=rrk.error?DEF_RANKS:(rrk.data||[]);S.accs=ra.data||[];{const st={};(rb.data||[]).forEach(x=>st[x.key]=x.value);S.bank=st.bank||{};S.fee=st.fee&&st.fee.percent!=null?Number(st.fee.percent):null;S.mergeFee=st.merge_fee&&st.merge_fee.amount!=null?Number(st.merge_fee.amount):null;S.cardFee=st.card_fee&&st.card_fee.percent!=null?Number(st.card_fee.percent):null;S.site=st.site||null;S.notice=st.notice||null}S.members=rc.error||rc.data==null?null:Number(rc.data);S.me=null;S.sec={};S.buys=[];S.txns=[];S.cards=[];S.users=[];S.wds=[];S.msgs=[];
     if(uid){
       const q=await Promise.all([
         sb.from('profiles').select('*').eq('id',uid).maybeSingle(),
@@ -700,7 +727,7 @@ async function refresh(soft){
       if(S.me&&S.me.role==='admin')S.users=(await sb.from('profiles').select('*').order('created_at',{ascending:false})).data||[];
     }
   }catch(e){}
-  S.loaded=true;checkNotif();checkMsgNotif();checkCardNotif();loadRecent();loadStats();renderAll(soft);
+  S.loaded=true;checkNotif();checkMsgNotif();checkCardNotif();loadRecent();loadStats();renderAll(soft);maybeShowNotice();
 }
 function renderAll(soft){
   applySite();renderHeader();renderNotif();renderCats();renderAmts();renderStats();renderGrid();renderBank();
@@ -1075,7 +1102,7 @@ function renderAdminStats(){
 }
 function renderAdmin(){
   if(!isA())return;S.dirty=false;
-  const T=[['acc',S.edit?'Sửa acc':'Đăng acc'],['list','Quản lý acc'],['pend','Duyệt acc'],['nap','Cộng tiền'],['card','Duyệt thẻ'],['wd','Rút tiền'],['chat','Chat'],['users','Người dùng'],['cats','Danh mục & Rank'],['stats','Số liệu'],['fee','Phí'],['qr','Cài đặt']],pend=S.cards.filter(c=>c.status==='pending'),pendA=S.accs.filter(a=>a.approval==='pending'),pendW=S.wds.filter(w=>w.status==='pending'),chatUn=S.msgs.filter(m=>!m.read_at&&m.sender_role==='user').length,t=S.aTab;
+  const T=[['acc',S.edit?'Sửa acc':'Đăng acc'],['list','Quản lý acc'],['pend','Duyệt acc'],['nap','Cộng tiền'],['card','Duyệt thẻ'],['wd','Rút tiền'],['chat','Chat'],['users','Người dùng'],['cats','Danh mục & Rank'],['stats','Số liệu'],['notice','Thông báo web'],['fee','Phí'],['qr','Cài đặt']],pend=S.cards.filter(c=>c.status==='pending'),pendA=S.accs.filter(a=>a.approval==='pending'),pendW=S.wds.filter(w=>w.status==='pending'),chatUn=S.msgs.filter(m=>!m.read_at&&m.sender_role==='user').length,t=S.aTab;
   $('#aTabs').innerHTML=T.map(([k,l])=>`<button class="${t===k?'on':''}" data-at="${k}">${l}${k==='card'&&pend.length?`<i class="nb">${pend.length}</i>`:''}${k==='wd'&&pendW.length?`<i class="nb">${pendW.length}</i>`:''}${k==='pend'&&pendA.length?`<i class="nb">${pendA.length}</i>`:''}${k==='chat'&&chatUn?`<i class="nb">${chatUn}</i>`:''}</button>`).join('');
   const B=$('#aBody');
   if(t==='acc'){B.innerHTML=accForm();pvDisc();applyPending()}
@@ -1094,6 +1121,7 @@ function renderAdmin(){
   }
   if(t==='chat'){B.innerHTML=chatAdminHtml();updateChat()}
   if(t==='stats'){B.innerHTML='<div id="statsWrap"><p style="color:var(--mu)">Đang tải số liệu…</p></div>';loadAdminStats()}
+  if(t==='notice')B.innerHTML=noticeAdminHtml();
   if(t==='nap')B.innerHTML=`<div class="box" style="max-width:460px"><h3>${svg('wallet')}Cộng tiền khi nhận chuyển khoản</h3><div class="fg"><label class="lb">Nội dung CK của khách (hoặc tên hiển thị)</label><input class="inp mono" id="n_k" placeholder="VD: NAPK7M2QX"></div><div class="fg"><label class="lb">Số tiền đã nhận (VNĐ)</label><input class="inp money" id="n_m" inputmode="numeric" placeholder="0"></div><button class="btn btn-gd btn-block" data-act="credit">Xác nhận cộng tiền</button></div>`;
   if(t==='card')B.innerHTML=pend.length?`<div class="tbl-w"><table class="tbl"><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Thẻ</th><th>Seri</th><th>Mã thẻ</th><th></th></tr></thead><tbody>${pend.map(c=>`<tr><td style="color:var(--mu)">${dtf(c.created_at)}</td><td>${esc(c.username)}</td><td>${esc(c.telco)} ${vnd(c.amount)}<br><small style="color:var(--gd)">Nhận ${vnd(c.received==null?c.amount:c.received)}${c.fee_percent>0?' (CK '+c.fee_percent+'%)':''}</small></td><td class="mono">${esc(c.serial)} ${cp(c.serial)}</td><td class="mono">${esc(c.pin)} ${cp(c.pin)}</td><td><button class="btn btn-gd sm" data-act="ap" data-id="${c.id}">Duyệt</button> <button class="btn btn-ol sm" style="color:var(--rd)" data-act="rj" data-id="${c.id}">Từ chối</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Không có thẻ chờ duyệt.</div>';
   if(t==='users')B.innerHTML=`<div class="tbl-w"><table class="tbl"><thead><tr><th>Tên</th><th>Họ tên</th><th>SĐT</th><th>Email</th><th>Nội dung nạp</th><th>Số dư</th><th>Quyền</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.full_name)}</td><td>${esc(u.phone)}</td><td>${esc(u.email)}</td><td class="mono">${esc(u.topup_code)} ${cp(u.topup_code)}</td><td style="color:var(--gd);font-weight:700">${vnd(u.balance)}</td><td>${u.role}</td><td>${u.role==='admin'?'':`<button class="btn btn-ol sm" data-act="chatuser" data-id="${u.id}" title="Nhắn tin">💬</button> <button class="btn btn-ol sm" style="color:var(--rd)" data-act="du" data-id="${u.id}">${svg('trash')}Xóa</button>`}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1159,6 +1187,12 @@ const actHandler=async e=>{
       if(act==='statsave'&&(!inp||String(inp.value).trim()===''))return toast('Nhập số muốn hiển thị','var(--rd)');
       const v=act==='statreset'?r.real:Number(String(inp.value).replace(/\D/g,''));
       chk(await sb.rpc('admin_set_stat',{p_key:r.key,p_display:v}));await loadAdminStats();await loadStats();toast(act==='statreset'?'Đã về số thật':'Đã lưu: khách sẽ thấy '+v,'var(--ok)');return}
+    if(act==='ntprev'){showNotice(ntRead());return}
+    if(act==='ntsave'){
+      const n=ntRead();
+      if(!n.html.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').trim())return toast('Nội dung thông báo đang trống','var(--rd)');
+      if(n.html.length>20000)return toast('Nội dung quá dài','var(--rd)');
+      chk(await sb.from('settings').upsert({key:'notice',value:n,updated_at:new Date().toISOString()}));await refresh();toast(n.enabled?'Đã lưu và bật thông báo':'Đã lưu (thông báo đang tắt)','var(--ok)');return}
     if(act==='feesave'){const v=Number(String($('#fee_p').value).replace(',','.'));if($('#fee_p').value.trim()===''||isNaN(v)||v<0||v>100)return toast('Nhập phí từ 0 đến 100 (%)','var(--rd)');
       chk(await sb.from('settings').upsert({key:'fee',value:{percent:Math.round(v*100)/100},updated_at:new Date().toISOString()}));await refresh();toast('Đã lưu phí '+S.fee+'%','var(--ok)');return}
     if(act==='wdok'){const w=S.wds.find(x=>x.id===id);if(!w)return;if(!confirm('Xác nhận bạn ĐÃ chuyển '+vnd(w.amount)+' cho '+w.account_name+' ('+w.bank_name+' '+w.account_number+')?'))return;
@@ -1696,6 +1730,120 @@ Q('Mua xong tôi nhận tài khoản ở đâu?','Thông tin đăng nhập acc h
 }
 function openDoc(key){const d=docPage(key);if(!d.title)return;openModal('<div class="doc"><h2>'+d.title+'</h2>'+d.html+'</div>','doc-modal');const m=$('#modal');if(m)m.scrollTop=0}
 document.addEventListener('click',e=>{const d=e.target.closest('[data-doc]');if(d){e.preventDefault();openDoc(d.dataset.doc)}});
+
+/* ---------- bảng thông báo khi vào web ---------- */
+const NTC={shown:false};let edRange=null;
+const NT_TAGS=new Set(['B','STRONG','I','EM','U','S','BR','P','DIV','SPAN','A','FONT','H3','UL','OL','LI','SMALL','BIG']);
+const NT_DROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','SVG','MATH','FORM','INPUT','BUTTON','TEXTAREA','SELECT','IMG','VIDEO','AUDIO','CANVAS','NOSCRIPT','TEMPLATE']);
+const NT_COLOR=/^(#[0-9a-f]{3,8}|rgba?\([0-9 ,.%]+\)|[a-z]{3,20})$/i;
+function ntCleanStyle(st){
+  const out=[];
+  String(st||'').split(';').forEach(d=>{
+    const i=d.indexOf(':');if(i<0)return;const k=d.slice(0,i).trim().toLowerCase(),v=d.slice(i+1).trim();
+    if(k==='color'&&NT_COLOR.test(v))out.push('color:'+v);
+    else if(k==='font-size'&&(/^(x-small|small|medium|large|x-large|xx-large|xxx-large|smaller|larger)$/i.test(v)||/^\d{1,2}(\.\d+)?(px|em|rem|%)$/i.test(v)))out.push('font-size:'+v);
+    else if(k==='font-weight'&&/^(normal|bold|bolder|[1-9]00)$/i.test(v))out.push('font-weight:'+v);
+    else if(k==='font-style'&&/^(normal|italic)$/i.test(v))out.push('font-style:'+v);
+    else if((k==='text-decoration'||k==='text-decoration-line')&&/^(none|underline|line-through)( (none|underline|line-through))*$/i.test(v))out.push(k+':'+v);
+    else if(k==='text-align'&&/^(left|center|right)$/i.test(v))out.push('text-align:'+v);
+  });
+  return out.join(';');
+}
+function sanitizeHtml(h){
+  const doc=new DOMParser().parseFromString('<body>'+String(h||'')+'</body>','text/html');
+  const walk=node=>{
+    [...node.childNodes].forEach(ch=>{
+      if(ch.nodeType===3)return;
+      if(ch.nodeType!==1){ch.remove();return}
+      if(NT_DROP.has(ch.tagName)){ch.remove();return}
+      if(!NT_TAGS.has(ch.tagName)){walk(ch);ch.replaceWith(...ch.childNodes);return}
+      [...ch.attributes].forEach(a=>{
+        const n=a.name.toLowerCase(),v=a.value.trim();
+        if(ch.tagName==='A'&&n==='href'){if(!/^(https?:\/\/|mailto:|tel:)/i.test(v))ch.removeAttribute(a.name)}
+        else if(n==='style'){const c=ntCleanStyle(v);c?ch.setAttribute('style',c):ch.removeAttribute('style')}
+        else if(ch.tagName==='FONT'&&n==='color'){if(!NT_COLOR.test(v))ch.removeAttribute(a.name)}
+        else if(ch.tagName==='FONT'&&n==='size'){if(!/^[1-7]$/.test(v))ch.removeAttribute(a.name)}
+        else ch.removeAttribute(a.name);
+      });
+      if(ch.tagName==='A'){ch.setAttribute('target','_blank');ch.setAttribute('rel','noopener noreferrer')}
+      walk(ch);
+    });
+  };
+  walk(doc.body);return doc.body.innerHTML;
+}
+function showNotice(n){
+  n=n||S.notice;if(!n)return;
+  const box=$('#nbox');box.className='nbox '+(n.theme==='dark'?'dark':'light');
+  box.innerHTML=`<div class="nh2"><span></span><b>${esc(n.title||'THÔNG BÁO')}</b><button class="nx" id="nClose" aria-label="Đóng">×</button></div><div class="nbd">${sanitizeHtml(n.html)}</div><div class="nf2"><button class="nok" id="nOk">Đóng</button></div>`;
+  $('#nov').classList.add('open');
+}
+const closeNotice=()=>$('#nov').classList.remove('open');
+document.addEventListener('click',e=>{if(e.target.id==='nClose'||e.target.id==='nOk'||e.target.id==='nov')closeNotice()});
+function maybeShowNotice(){
+  if(NTC.shown||!S.loaded||!S.notice||!S.notice.enabled||isA()||S.view!=='home')return;
+  NTC.shown=true;
+  const n=S.notice,v=String(n.v||0),f=n.freq||'always';
+  try{
+    if(f==='session'){if(sessionStorage.getItem('ntc_s')===v)return;sessionStorage.setItem('ntc_s',v)}
+    else if(f==='day'){const d=new Date().toDateString()+'|'+v;if(localStorage.getItem('ntc_d')===d)return;localStorage.setItem('ntc_d',d)}
+  }catch(e){}
+  showNotice();
+}
+const ntDefaultHtml=()=>`<div style="text-align:center"><b><span style="color:#e11d2e;font-size:22px">Chào mừng đến với ${esc(siteVal('full'))}</span></b><br><span style="color:#d946ef"><b>Đọc kỹ thể lệ trước khi mua!</b></span><br>Mọi thắc mắc, hỗ trợ: nhắn admin qua nút <b>💬 Chat</b> ở góc màn hình.</div>`;
+function noticeAdminHtml(){
+  const n=S.notice||{},on=n.enabled===true,th=n.theme==='dark'?'dark':'light',fr=n.freq||'day';
+  const COLORS=[['#e11d2e','Đỏ'],['#d946ef','Hồng'],['#f5b942','Vàng'],['#16a34a','Xanh lá'],['#0ea5e9','Xanh dương'],['#111111','Đen'],['#ffffff','Trắng']];
+  return `<div class="box" style="max-width:780px"><h3>${svg('info')}Thông báo khi vào web</h3>
+  <div class="opt"><div><b>Bật thông báo</b><small>Hiện bảng thông báo khi khách mở web (admin không bị hiện)</small></div><label class="sw"><input type="checkbox" id="nt_on" ${on?'checked':''}><i></i></label></div>
+  <div class="fg"><label class="lb">Tiêu đề</label><input class="inp" id="nt_title" maxlength="60" value="${esc(n.title||'THÔNG BÁO')}"></div>
+  <div class="fgrid"><div class="fg"><label class="lb">Nền bảng thông báo</label><select class="inp" id="nt_theme"><option value="light" ${th==='light'?'selected':''}>Sáng (như mẫu)</option><option value="dark" ${th==='dark'?'selected':''}>Tối (theo giao diện web)</option></select></div>
+  <div class="fg"><label class="lb">Tần suất hiện</label><select class="inp" id="nt_freq"><option value="always" ${fr==='always'?'selected':''}>Mỗi lần mở web</option><option value="session" ${fr==='session'?'selected':''}>Một lần mỗi phiên (đóng tab mở lại mới hiện)</option><option value="day" ${fr==='day'?'selected':''}>Một lần mỗi ngày</option></select></div></div>
+  <label class="lb">Nội dung (chọn chữ rồi bấm nút để định dạng)</label>
+  <div class="edtb">
+    <button type="button" data-ed="bold"><b>B</b></button><button type="button" data-ed="italic"><i>I</i></button><button type="button" data-ed="underline"><u>U</u></button>
+    <select id="ed_size"><option value="">Cỡ chữ</option><option value="2">Nhỏ</option><option value="3">Thường</option><option value="5">Lớn</option><option value="6">Rất lớn</option></select>
+    ${COLORS.map(c=>`<button type="button" class="sw2" data-edcolor="${c[0]}" style="background:${c[0]}" title="${c[1]}" aria-label="${c[1]}"></button>`).join('')}
+    <input type="color" id="ed_color" value="#e11d2e" title="Chọn màu khác">
+    <button type="button" data-ed="link">🔗 Link</button><button type="button" data-ed="justifyCenter">Giữa</button><button type="button" data-ed="justifyLeft">Trái</button><button type="button" data-ed="clear">Xóa định dạng</button>
+  </div>
+  <div id="nt_body" class="edbody ${th}" contenteditable="true">${sanitizeHtml(n.html||ntDefaultHtml())}</div>
+  <p class="mgtip">Nội dung được lọc an toàn: chỉ giữ chữ, màu, cỡ chữ, đậm/nghiêng/gạch chân và link (https). Dán vào sẽ chỉ lấy chữ.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-ol" data-act="ntprev">👁 Xem trước</button><button class="btn btn-gd" data-act="ntsave">Lưu thông báo</button></div></div>`;
+}
+function edCmd(cmd,val){
+  const b=$('#nt_body');if(!b)return;
+  b.focus();
+  if(edRange){const s=getSelection();s.removeAllRanges();s.addRange(edRange)}
+  try{document.execCommand('styleWithCSS',false,true)}catch(e){}
+  document.execCommand(cmd,false,val);
+  const sl=getSelection();if(sl.rangeCount&&b.contains(sl.anchorNode))edRange=sl.getRangeAt(0).cloneRange();
+}
+document.addEventListener('selectionchange',()=>{const b=$('#nt_body');if(!b)return;const s=getSelection();if(s.rangeCount&&b.contains(s.anchorNode))edRange=s.getRangeAt(0).cloneRange()});
+document.addEventListener('mousedown',e=>{if(e.target.closest('.edtb button'))e.preventDefault()});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-ed],[data-edcolor]');if(!c||!$('#nt_body'))return;
+  if(c.dataset.edcolor){edCmd('foreColor',c.dataset.edcolor);return}
+  const k=c.dataset.ed;
+  if(k==='clear'){edCmd('removeFormat');return}
+  if(k==='link'){
+    const url=(prompt('Dán link (bắt đầu bằng https://)','https://')||'').trim();
+    if(!url)return;if(!/^(https?:\/\/|mailto:|tel:)/i.test(url))return toast('Link phải bắt đầu bằng https://','var(--rd)');
+    const sel=edRange?String(edRange):'';
+    if(sel){edCmd('createLink',url)}else{const t=(prompt('Chữ hiển thị cho link','Tại đây (Click)')||'').trim();if(!t)return;edCmd('insertHTML','<a href="'+esc(url)+'">'+esc(t)+'</a>')}
+    return;
+  }
+  edCmd(k);
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='ed_size'&&e.target.value){edCmd('fontSize',e.target.value);e.target.value=''}
+  if(e.target.id==='nt_theme'){const b=$('#nt_body');if(b)b.className='edbody '+(e.target.value==='dark'?'dark':'light')}
+});
+document.addEventListener('input',e=>{if(e.target.id==='ed_color')edCmd('foreColor',e.target.value)});
+document.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('#nt_body')){e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)}});
+function ntRead(){
+  const html=sanitizeHtml($('#nt_body').innerHTML);
+  return {enabled:$('#nt_on').checked,title:($('#nt_title').value.trim()||'THÔNG BÁO'),theme:$('#nt_theme').value,freq:$('#nt_freq').value,html:html,v:Date.now()};
+}
 
 /* ---------- khởi động ---------- */
 S.m=newMerge();paintIcons();renderTicker();renderAmts();go('home');renderCats();renderStats();renderGrid();renderBank();
