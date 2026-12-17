@@ -1780,24 +1780,19 @@ function showNotice(n){
 const closeNotice=()=>$('#nov').classList.remove('open');
 document.addEventListener('click',e=>{if(e.target.id==='nClose'||e.target.id==='nOk'||e.target.id==='nov')closeNotice()});
 function maybeShowNotice(){
-  if(NTC.shown||!S.loaded||!S.notice||!S.notice.enabled||isA()||S.view!=='home')return;
-  NTC.shown=true;
-  const n=S.notice,v=String(n.v||0),f=n.freq||'always';
-  try{
-    if(f==='session'){if(sessionStorage.getItem('ntc_s')===v)return;sessionStorage.setItem('ntc_s',v)}
-    else if(f==='day'){const d=new Date().toDateString()+'|'+v;if(localStorage.getItem('ntc_d')===d)return;localStorage.setItem('ntc_d',d)}
-  }catch(e){}
-  showNotice();
+  if(NTC.shown||!S.loaded||!S.notice||!S.notice.enabled||S.view!=='home')return;
+  if($('#ov').classList.contains('open'))return;
+  NTC.shown=true;showNotice();
 }
 const ntDefaultHtml=()=>`<div style="text-align:center"><b><span style="color:#e11d2e;font-size:22px">Chào mừng đến với ${esc(siteVal('full'))}</span></b><br><span style="color:#d946ef"><b>Đọc kỹ thể lệ trước khi mua!</b></span><br>Mọi thắc mắc, hỗ trợ: nhắn admin qua nút <b>💬 Chat</b> ở góc màn hình.</div>`;
 function noticeAdminHtml(){
-  const n=S.notice||{},on=n.enabled===true,th=n.theme==='dark'?'dark':'light',fr=n.freq||'day';
+  const n=S.notice||{},on=n.enabled===true,th=n.theme==='dark'?'dark':'light';
   const COLORS=[['#e11d2e','Đỏ'],['#d946ef','Hồng'],['#f5b942','Vàng'],['#16a34a','Xanh lá'],['#0ea5e9','Xanh dương'],['#111111','Đen'],['#ffffff','Trắng']];
   return `<div class="box" style="max-width:780px"><h3>${svg('info')}Thông báo khi vào web</h3>
-  <div class="opt"><div><b>Bật thông báo</b><small>Hiện bảng thông báo khi khách mở web (admin không bị hiện)</small></div><label class="sw"><input type="checkbox" id="nt_on" ${on?'checked':''}><i></i></label></div>
+  <div class="opt"><div><b>Bật thông báo</b><small>Hiện bảng thông báo mỗi khi mở hoặc tải lại trang chủ, cho cả khách và người đã đăng nhập</small></div><label class="sw"><input type="checkbox" id="nt_on" ${on?'checked':''}><i></i></label></div>
   <div class="fg"><label class="lb">Tiêu đề</label><input class="inp" id="nt_title" maxlength="60" value="${esc(n.title||'THÔNG BÁO')}"></div>
   <div class="fgrid"><div class="fg"><label class="lb">Nền bảng thông báo</label><select class="inp" id="nt_theme"><option value="light" ${th==='light'?'selected':''}>Sáng (như mẫu)</option><option value="dark" ${th==='dark'?'selected':''}>Tối (theo giao diện web)</option></select></div>
-  <div class="fg"><label class="lb">Tần suất hiện</label><select class="inp" id="nt_freq"><option value="always" ${fr==='always'?'selected':''}>Mỗi lần mở web</option><option value="session" ${fr==='session'?'selected':''}>Một lần mỗi phiên (đóng tab mở lại mới hiện)</option><option value="day" ${fr==='day'?'selected':''}>Một lần mỗi ngày</option></select></div></div>
+  </div>
   <label class="lb">Nội dung (chọn chữ rồi bấm nút để định dạng)</label>
   <div class="edtb">
     <button type="button" data-ed="bold"><b>B</b></button><button type="button" data-ed="italic"><i>I</i></button><button type="button" data-ed="underline"><u>U</u></button>
@@ -1842,7 +1837,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ed_color')edCmd('foreCol
 document.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('#nt_body')){e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)}});
 function ntRead(){
   const html=sanitizeHtml($('#nt_body').innerHTML);
-  return {enabled:$('#nt_on').checked,title:($('#nt_title').value.trim()||'THÔNG BÁO'),theme:$('#nt_theme').value,freq:$('#nt_freq').value,html:html,v:Date.now()};
+  return {enabled:$('#nt_on').checked,title:($('#nt_title').value.trim()||'THÔNG BÁO'),theme:$('#nt_theme').value,freq:'always',html:html,v:Date.now()};
 }
 
 /* ---------- khởi động ---------- */
